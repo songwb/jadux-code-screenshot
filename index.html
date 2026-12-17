@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code Render</title>
+<!-- Highlight.js 代码高亮，CDN 引入，截图服务渲染时会自动加载 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlight-js/styles@11/atom-one-dark.min.css">
+<script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11/build/highlight.min.js"></script>
+<style>
+  :root{ --bg:#0d1117; --fg:#e6edf3; --pad:32px; --radius:14px; }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--bg);}
+  .wrap{display:inline-block;min-width:760px;max-width:1080px;margin:24px;
+        background:#161b22;border:1px solid #30363d;border-radius:var(--radius);
+        overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.5);}
+  .bar{display:flex;align-items:center;gap:8px;padding:12px 18px;background:#0d1117;border-bottom:1px solid #30363d;}
+  .dot{width:12px;height:12px;border-radius:50%;}
+  .r{background:#ff5f56}.y{background:#ffbd2e}.g{background:#27c93f}
+  .file{margin-left:10px;color:#8b949e;font:13px/1 "SF Mono",Consolas,monospace;}
+  pre{margin:0;padding:var(--pad);}
+  code.hljs{background:transparent !important;color:var(--fg);
+            font-family:"JetBrains Mono","SF Mono",Consolas,"Microsoft YaHei",monospace;
+            font-size:16px;line-height:1.6;white-space:pre;word-break:normal;}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="bar">
+      <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+      <span class="file" id="fname">code.py</span>
+    </div>
+    <pre><code id="c" class="language-python"></code></pre>
+  </div>
+
+<script>
+  const p = new URLSearchParams(location.search);
+  // 读取 n8n 传来的代码与语言，?code= 需在 n8n 里先 encodeURIComponent 一次
+  const code = p.get('code') || '# 在 URL 后加 ?code=你的代码 即可渲染\nprint("hello quant")';
+  const lang = p.get('lang') || 'python';
+  const el = document.getElementById('c');
+  el.className = 'language-' + lang;
+  el.textContent = code;          // 用 textContent，防止代码里的标签被当成 HTML 执行
+  try { hljs.highlightElement(el); } catch(e) { /* 语言包缺失时保持纯文本 */ }
+  if (p.get('file')) document.getElementById('fname').textContent = p.get('file');
+</script>
+</body>
+</html>
